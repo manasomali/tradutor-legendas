@@ -1,0 +1,71 @@
+# Gera o instalador e a versão portátil no Windows.
+# - Ao enviar uma tag "v*" (ex.: v1.0.0), publica um release com os dois arquivos.
+# - Rodando à mão (Actions → Release → Run workflow), só gera os arquivos como artefato.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+
+      - name: Conferir versão
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          $v = python -c "import tradutor; print(tradutor.__version__)"
+          if ("v$v" -ne "${{ github.ref_name }}") {
+            throw "A tag ${{ github.ref_name }} não bate com a versão $v de tradutor/__init__.py"
+          }
+
+      - name: Testar o motor de tradução (sem modelo)
+        run: |
+          python -m pip install --disable-pip-version-check -q pyflakes
+          python -m pyflakes tradutor tradutor.pyw tradutor_srt.py
+          python tradutor_srt.py exemplos\exemplo.srt -o $env:RUNNER_TEMP\simulado.srt --simular
+
+      - name: Instalar o Inno Setup
+        run: |
+          if (-not (Get-ChildItem "${env:ProgramFiles(x86)}\Inno Setup *\ISCC.exe" -ErrorAction SilentlyContinue)) {
+            choco install innosetup -y --no-progress
+          }
+
+      - name: Gerar executável e instalador
+        run: .\instalador\build.ps1 -Python python
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: Tradutor-de-Legendas
+          path: |
+            dist/*-instalador.exe
+            dist/*-portatil.zip
+
+      - name: Publicar release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $notes = @"
+          **Como instalar:** baixe o ``Tradutor-de-Legendas-...-instalador.exe`` abaixo e abra.
+          Não precisa de Python. Na primeira vez o programa oferece instalar o
+          [Ollama](https://ollama.com) e baixar o modelo de tradução (TranslateGemma, ~8 GB):
+          depois disso traduz de graça, sem limite e sem internet.
+
+          O Windows pode mostrar "O Windows protegeu o computador", porque o instalador não é
+          assinado digitalmente. Clique em **Mais informações → Executar assim mesmo**.
+
+          Prefere sem instalar? Use o ``...-portatil.zip``: extraia e abra o ``Tradutor de Legendas.exe``.
+          "@
+          gh release create "${{ github.ref_name }}" (Get-ChildItem dist\*-instalador.exe, dist\*-portatil.zip).FullName `
+            --title "Tradutor de Legendas ${{ github.ref_name }}" --notes $notes --generate-notes

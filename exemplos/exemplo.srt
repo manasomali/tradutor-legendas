@@ -1,0 +1,19 @@
+﻿1
+00:00:01,000 --> 00:00:03,500
+<i>Previously on the show...</i>
+
+2
+00:00:04,000 --> 00:00:06,000
+- Hey, what's up?
+- Not much, dude.
+
+3
+00:00:06,500 --> 00:00:09,000
+{\an8}[DOOR SLAMS]
+
+4
+00:00:09,500 --> 00:00:12,000
+♪ I'm walking on sunshine ♪
+5
+00:00:12,500 --> 00:00:14,000
+Yes, sir. Right away, sir.

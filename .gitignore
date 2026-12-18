@@ -1,0 +1,11 @@
+# ambiente Python
+.venv/
+__pycache__/
+*.pyc
+
+# dados locais do usuário (configuração, progresso das traduções, log)
+dados/
+
+# executável e instalador gerados por instalador/build.ps1
+build/
+dist/

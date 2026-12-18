@@ -1,0 +1,7 @@
+# interface (tradutor.pyw)
+customtkinter>=5.2
+pillow>=10.0
+tkinterdnd2>=0.4
+
+# opcional, só para tradutor_srt_claude.py (versão paga, com a API da Anthropic):
+# anthropic>=2.22.0
