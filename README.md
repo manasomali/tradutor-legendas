@@ -74,8 +74,13 @@ git clone https://github.com/manasomali/tradutor-legendas.git
 cd tradutor-legendas
 ```
 
-Depois, dê dois cliques em **`instalar.bat`** (cria o ambiente e instala as dependências) e abra
-o programa com **`iniciar.bat`**.
+Depois, dê dois cliques em **`instalar.bat`**: ele cria o ambiente, instala as dependências e
+pergunta se quer um **atalho na área de trabalho**. Abra o programa pelo atalho ou pelo
+**`iniciar.bat`**. Para criar o atalho depois:
+
+```powershell
+.venv\Scripts\python.exe tradutor.pyw --criar-atalho
+```
 
 ## Como usar
 

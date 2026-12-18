@@ -7,6 +7,7 @@ Uso:
                                    arquivos sobre o ícone do programa)
   tradutor.pyw --traduzir filme.srt   idem, e já começa a traduzir (botão direito do
                                    Explorer: "Traduzir para português")
+  tradutor.pyw --criar-atalho      cria o atalho do programa na área de trabalho e sai
 
 Se o programa já estiver aberto, as legendas vão para a janela aberta.
 
@@ -52,7 +53,23 @@ def _enviar_para_aberto(arquivos: list[str], traduzir: bool) -> bool:
         return False
 
 
+def _criar_atalho() -> int:
+    from tradutor import atalho, gui
+
+    if sys.stdout and hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+    try:
+        caminho = atalho.criar_atalho(gui.ensure_icon_file())
+    except OSError as exc:
+        print(f"Não foi possível criar o atalho: {exc}")
+        return 1
+    print(f"Atalho criado: {caminho}")
+    return 0
+
+
 def main() -> int:
+    if "--criar-atalho" in sys.argv[1:]:  # não precisa da trava: funciona com o programa aberto
+        return _criar_atalho()
     arquivos = [str(Path(a).resolve()) for a in sys.argv[1:] if not a.startswith("--")]
     traduzir = "--traduzir" in sys.argv[1:]
     lock = _single_instance()
